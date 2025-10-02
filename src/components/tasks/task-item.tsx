@@ -11,7 +11,7 @@ import type { Task, TaskStatus } from '@/lib/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { TaskForm } from './task-form';
 import { Badge } from '@/components/ui/badge';
-import { format } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 
 interface TaskItemProps {
@@ -53,9 +53,14 @@ export function TaskItem({ task, onDelete, onUpdate, allTasks, onTasksChange }: 
         />
         <div className="flex-grow">
           <p className={cn("font-medium", task.status === 'completed' && 'line-through text-muted-foreground')}>{task.title}</p>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1 flex-wrap">
             <Badge variant="secondary" className={cn(categoryColors[task.category])}>{task.category}</Badge>
-            {task.dueDate && <span>{format(new Date(task.dueDate), "d MMM", { locale: es })}</span>}
+            {task.dueDate && <span>Vence: {format(new Date(task.dueDate), "d MMM", { locale: es })}</span>}
+            {!task.dueDate && task.createdAt && (
+              <span className="capitalize">
+                Creada {formatDistanceToNow(new Date(task.createdAt), { locale: es, addSuffix: true })}
+              </span>
+            )}
           </div>
         </div>
         
