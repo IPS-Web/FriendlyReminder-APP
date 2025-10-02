@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Plus } from "lucide-react";
@@ -24,18 +24,20 @@ interface HealthyHabitsProps {
 }
 
 export function HealthyHabits({ onAddHabit, addedHabitTitles }: HealthyHabitsProps) {
-  
-  const getDailyHabits = () => {
-    const dayOfYear = Math.floor((new Date().getTime() - new Date(new Date().getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24));
-    const shuffled = [...allHabits].sort((a, b) => {
-        const hashA = (a.title.length + dayOfYear) % allHabits.length;
-        const hashB = (b.title.length + dayOfYear) % allHabits.length;
-        return hashA - hashB;
-    });
-    return shuffled.slice(0, 6);
-  };
+  const [dailyHabits, setDailyHabits] = useState<typeof allHabits>([]);
 
-  const dailyHabits = useMemo(getDailyHabits, []);
+  useEffect(() => {
+    const getDailyHabits = () => {
+      const dayOfYear = Math.floor((new Date().getTime() - new Date(new Date().getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24));
+      const shuffled = [...allHabits].sort((a, b) => {
+          const hashA = (a.title.length + dayOfYear) % allHabits.length;
+          const hashB = (b.title.length + dayOfYear) % allHabits.length;
+          return hashA - hashB;
+      });
+      return shuffled.slice(0, 6);
+    };
+    setDailyHabits(getDailyHabits());
+  }, []);
 
   const availableHabits = dailyHabits.filter(habit => !addedHabitTitles.includes(habit.title));
 

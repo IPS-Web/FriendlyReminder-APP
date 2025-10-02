@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { HydrationTracker } from '@/components/hydration/hydration-tracker';
 import { TaskList } from '@/components/tasks/task-list';
 import type { Task, UserSettings, HydrationLog } from '@/lib/types';
-import { format, addDays } from 'date-fns';
+import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -15,6 +15,7 @@ export function TodayView() {
   const [hydrationLog, setHydrationLog] = useState<HydrationLog[]>([]);
   const [isClient, setIsClient] = useState(false);
   const [greeting, setGreeting] = useState("Hola!");
+  const [today, setToday] = useState(new Date());
 
   useEffect(() => {
     setIsClient(true);
@@ -24,9 +25,13 @@ export function TodayView() {
     const storedSettings = localStorage.getItem('settings');
     if (storedSettings) setSettings(JSON.parse(storedSettings));
 
+    const todayString = format(new Date(), 'yyyy-MM-dd');
     const storedHydrationLog = localStorage.getItem('hydration-log');
     if (storedHydrationLog) {
-      setHydrationLog(JSON.parse(storedHydrationLog));
+      const parsedLog: HydrationLog[] = JSON.parse(storedHydrationLog);
+      const todayLog = parsedLog.find(l => l.date === todayString);
+      // Keep only today's log to reset daily
+      setHydrationLog(todayLog ? [todayLog] : []);
     }
 
 
@@ -58,17 +63,8 @@ export function TodayView() {
   }
 
   const handleHydrationChange = (newLog: HydrationLog[]) => {
-    const todayString = format(addDays(new Date(), 1), 'yyyy-MM-dd');
-    const existingLogIndex = newLog.findIndex(l => l.date === todayString);
-    if(existingLogIndex > -1){
-      const updatedLog = [...newLog];
-      updatedLog[existingLogIndex] = { date: todayString, consumedMl: newLog[existingLogIndex].consumedMl};
-      setHydrationLog(updatedLog);
-      localStorage.setItem('hydration-log', JSON.stringify(updatedLog));
-    } else {
-      setHydrationLog(newLog);
-      localStorage.setItem('hydration-log', JSON.stringify(newLog));
-    }
+    setHydrationLog(newLog);
+    localStorage.setItem('hydration-log', JSON.stringify(newLog));
   }
   
   if (!isClient) {
@@ -90,7 +86,6 @@ export function TodayView() {
     );
   }
   
-  const today = addDays(new Date(), 1);
   const todayString = format(today, 'yyyy-MM-dd');
 
   const todaysTasks = tasks.filter(task => task.dueDate && format(new Date(task.dueDate), 'yyyy-MM-dd') === todayString && task.status === 'pending');
