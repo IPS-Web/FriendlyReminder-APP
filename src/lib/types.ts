@@ -6,6 +6,7 @@ export interface Task {
   title: string;
   category: TaskCategory;
   status: TaskStatus;
+  createdAt: string; // ISO string
   dueDate?: string; // ISO string
   completedAt?: string; // ISO string
 }

@@ -10,7 +10,7 @@ import type { Task } from '@/lib/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { HealthyHabits } from './healthy-habits';
-import { subDays, isAfter, format, isToday } from 'date-fns';
+import { subDays, isAfter, isToday } from 'date-fns';
 
 export function TasksView() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -38,6 +38,7 @@ export function TasksView() {
       title: habit.title,
       category: habit.category,
       status: 'pending',
+      createdAt: new Date().toISOString(),
       dueDate: new Date().toISOString(),
     };
     handleTasksChange([...tasks, newTask]);

@@ -52,6 +52,7 @@ export function TaskForm({ taskToEdit, tasks, onTasksChange, onFormSubmit }: Tas
       const newTask: Task = {
         id: new Date().toISOString(),
         status: 'pending',
+        createdAt: new Date().toISOString(),
         ...values,
         dueDate: values.dueDate?.toISOString(),
         category: values.category as TaskCategory,
