@@ -13,14 +13,12 @@ const themes = [
 ]
 
 export function ThemeSwitcher() {
-  const { theme, setTheme, resolvedTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false)
 
   React.useEffect(() => {
     setMounted(true)
   }, [])
-  
-  const currentThemeForSelection = theme;
 
   if (!mounted) {
     return (
@@ -31,7 +29,11 @@ export function ThemeSwitcher() {
   return (
     <div className="grid grid-cols-3 gap-2 rounded-lg bg-muted p-1">
       {themes.map((t) => {
-        const isActive = currentThemeForSelection === t.value;
+        const isActive = theme === t.value;
+        const buttonClass = t.value === 'relaxed' && isActive ?
+            'bg-primary text-primary-foreground' :
+            isActive ? 'bg-background shadow-sm text-foreground' : 'hover:bg-background/50';
+
         return (
             <Button
             key={t.value}
@@ -41,7 +43,8 @@ export function ThemeSwitcher() {
             className={cn(
                 "justify-center text-sm",
                 isActive && t.activeClass,
-                !isActive && "hover:bg-background/50"
+                !isActive && "hover:bg-background/50",
+                isActive && t.value === 'relaxed' && t.activeClass,
             )}
             >
             <t.icon className="mr-2 h-4 w-4" />
