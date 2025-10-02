@@ -55,11 +55,14 @@ export function TaskItem({ task, onDelete, onUpdate, allTasks, onTasksChange }: 
           <p className={cn("font-medium", task.status === 'completed' && 'line-through text-muted-foreground')}>{task.title}</p>
           <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1 flex-wrap">
             <Badge variant="secondary" className={cn(categoryColors[task.category])}>{task.category}</Badge>
-            {task.dueDate && <span>Vence: {format(new Date(task.dueDate), "d MMM", { locale: es })}</span>}
-            {!task.dueDate && task.createdAt && (
-              <span className="capitalize">
-                Creada {formatDistanceToNow(new Date(task.createdAt), { locale: es, addSuffix: true })}
-              </span>
+            {task.dueDate ? (
+              <span>Vence: {format(new Date(task.dueDate), "d MMM", { locale: es })}</span>
+            ) : (
+              task.createdAt && (
+                <span className="capitalize">
+                  Creada {formatDistanceToNow(new Date(task.createdAt), { locale: es, addSuffix: true })}
+                </span>
+              )
             )}
           </div>
         </div>
