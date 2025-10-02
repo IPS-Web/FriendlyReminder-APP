@@ -13,12 +13,14 @@ const themes = [
 ]
 
 export function ThemeSwitcher() {
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, systemTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false)
 
   React.useEffect(() => {
     setMounted(true)
   }, [])
+  
+  const currentTheme = theme === 'system' ? systemTheme : theme;
 
   if (!mounted) {
     return null
@@ -29,12 +31,12 @@ export function ThemeSwitcher() {
       {themes.map((t) => (
         <Button
           key={t.value}
-          variant={(theme === t.value || (theme === 'system' && t.value === 'light')) ? "default" : "ghost"}
+          variant={currentTheme === t.value ? "default" : "ghost"}
           size="sm"
           onClick={() => setTheme(t.value)}
           className={cn(
             "justify-center text-sm",
-            (theme === t.value || (theme === 'system' && t.value === 'light')) && "bg-background shadow-sm text-foreground",
+            currentTheme === t.value && "bg-background shadow-sm text-foreground",
           )}
         >
           <t.icon className="mr-2 h-4 w-4" />

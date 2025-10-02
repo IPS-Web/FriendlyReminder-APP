@@ -38,8 +38,12 @@ export function TodayView() {
     if(storedSettings) {
         const parsedSettings = JSON.parse(storedSettings);
         if(parsedSettings.name) {
-            newGreeting += `, ${parsedSettings.name}`;
+            newGreeting += `, ${parsedSettings.name}!`;
+        } else {
+            newGreeting += `!`;
         }
+    } else {
+        newGreeting += `!`;
     }
     setGreeting(newGreeting);
 
@@ -110,8 +114,9 @@ export function TodayView() {
         <CardContent>
           {todaysTasks.length > 0 ? (
             <TaskList
-                tasks={todaysTasks}
+                tasks={tasks.filter(t => todaysTasks.map(tt => tt.id).includes(t.id))}
                 onTasksChange={handleTasksChange}
+                allTasks={tasks}
             />
           ) : (
             <p className="text-muted-foreground">No tienes tareas para hoy. ¡Disfruta tu día!</p>

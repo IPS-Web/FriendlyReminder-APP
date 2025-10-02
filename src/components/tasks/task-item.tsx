@@ -38,7 +38,8 @@ export function TaskItem({ task, onDelete, onUpdate, allTasks, onTasksChange }: 
   
   const handleToggleComplete = () => {
     const newStatus = task.status === 'completed' ? 'pending' : 'completed';
-    onUpdate({ ...task, status: newStatus });
+    const completedAt = newStatus === 'completed' ? new Date().toISOString() : undefined;
+    onUpdate({ ...task, status: newStatus, completedAt });
   }
 
   return (

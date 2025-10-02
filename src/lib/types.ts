@@ -7,6 +7,7 @@ export interface Task {
   category: TaskCategory;
   status: TaskStatus;
   dueDate?: string; // ISO string
+  completedAt?: string; // ISO string
 }
 
 export interface UserSettings {

@@ -9,6 +9,8 @@ import { TaskForm } from './task-form';
 import type { Task } from '@/lib/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { HealthyHabits } from './healthy-habits';
+import { subDays, isAfter } from 'date-fns';
 
 export function TasksView() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -30,6 +32,17 @@ export function TasksView() {
     }
   };
 
+  const addHabitAsTask = (habit: { title: string; category: 'health' }) => {
+    const newTask: Task = {
+      id: new Date().toISOString(),
+      title: habit.title,
+      category: habit.category,
+      status: 'pending',
+      dueDate: new Date().toISOString(),
+    };
+    handleTasksChange([...tasks, newTask]);
+  };
+
   if (!isClient) {
     return (
         <div className="space-y-4">
@@ -46,6 +59,13 @@ export function TasksView() {
         </div>
     )
   }
+  
+  const last7Days = subDays(new Date(), 7);
+  const historicTasks = tasks.filter(task => 
+    task.status === 'completed' && 
+    task.completedAt && 
+    isAfter(new Date(task.completedAt), last7Days)
+  );
 
   return (
     <div className="space-y-4">
@@ -71,19 +91,23 @@ export function TasksView() {
       </div>
 
       <Tabs defaultValue="pending">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="pending">Pendientes</TabsTrigger>
+          <TabsTrigger value="proposals">Propuestas</TabsTrigger>
           <TabsTrigger value="completed">Completadas</TabsTrigger>
-          <TabsTrigger value="postponed">Pospuestas</TabsTrigger>
+          <TabsTrigger value="historic">Historial</TabsTrigger>
         </TabsList>
         <TabsContent value="pending">
-          <TaskList tasks={tasks} onTasksChange={handleTasksChange} filter="pending" />
+          <TaskList tasks={tasks} onTasksChange={handleTasksChange} filter="pending" allTasks={tasks} />
+        </TabsContent>
+        <TabsContent value="proposals">
+          <HealthyHabits onAddHabit={addHabitAsTask} />
         </TabsContent>
         <TabsContent value="completed">
-          <TaskList tasks={tasks} onTasksChange={handleTasksChange} filter="completed" />
+          <TaskList tasks={tasks} onTasksChange={handleTasksChange} filter="completed" allTasks={tasks} />
         </TabsContent>
-        <TabsContent value="postponed">
-          <TaskList tasks={tasks} onTasksChange={handleTasksChange} filter="postponed" />
+        <TabsContent value="historic">
+          <TaskList tasks={historicTasks} onTasksChange={handleTasksChange} allTasks={tasks}/>
         </TabsContent>
       </Tabs>
     </div>
