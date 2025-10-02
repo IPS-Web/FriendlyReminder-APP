@@ -24,22 +24,9 @@ export function TodayView() {
     const storedSettings = localStorage.getItem('settings');
     if (storedSettings) setSettings(JSON.parse(storedSettings));
 
-    const storedHydrationLog = localStorage.getItem('hydration-log');
-    const todayString = format(new Date(), 'yyyy-MM-dd');
-    if (storedHydrationLog) {
-      try {
-        const parsedLog: HydrationLog[] = JSON.parse(storedHydrationLog);
-        // Filter out logs that are not from today
-        const todaysLog = parsedLog.filter(log => log.date === todayString);
-        setHydrationLog(todaysLog);
-        // Save back only today's log to keep localStorage clean
-        localStorage.setItem('hydration-log', JSON.stringify(todaysLog));
-      } catch (e) {
-        // If parsing fails, reset the log
-        localStorage.setItem('hydration-log', '[]');
-      }
-    }
-
+    // Clear hydration log from previous days for testing
+    localStorage.setItem('hydration-log', '[]');
+    setHydrationLog([]);
 
     const hour = new Date().getHours();
     let newGreeting = "Buenas noches";
