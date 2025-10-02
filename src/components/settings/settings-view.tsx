@@ -7,9 +7,9 @@ import { SettingsForm } from './settings-form';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ThemeSwitcher } from './theme-switcher';
-import { Separator } from '../ui/separator';
 
 const defaultSettings: UserSettings = {
+  name: '',
   weightKg: 70,
   notifications: { sound: true, vibration: true },
   silentHours: { enabled: false, start: '22:00', end: '08:00' }
@@ -27,7 +27,7 @@ export function SettingsView() {
         const parsedSettings = JSON.parse(storedSettings);
         // Quick validation to avoid breaking the app with old data
         if (parsedSettings.weightKg) {
-            setSettings(parsedSettings);
+            setSettings({...defaultSettings, ...parsedSettings});
         } else {
             localStorage.setItem('settings', JSON.stringify(defaultSettings));
         }

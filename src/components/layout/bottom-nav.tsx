@@ -2,13 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, ListTodo, Settings, CalendarPlus } from 'lucide-react';
+import { Home, ListTodo, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
   { href: '/', label: 'Hoy', icon: Home },
   { href: '/tasks', label: 'Tareas', icon: ListTodo },
-  { href: '/appointment', label: 'Agendar', icon: CalendarPlus },
   { href: '/settings', label: 'Ajustes', icon: Settings },
 ];
 

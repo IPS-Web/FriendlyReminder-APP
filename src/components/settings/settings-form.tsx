@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
 
 const settingsSchema = z.object({
+  name: z.string().max(50, 'El nombre no puede tener más de 50 caracteres.'),
   weightKg: z.coerce.number().min(20, 'El peso debe ser al menos 20kg').max(200, 'El peso no puede ser mayor a 200kg'),
   notifications: z.object({
     sound: z.boolean(),
@@ -47,6 +48,22 @@ export function SettingsForm({ settings, onSettingsChange }: SettingsFormProps) 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Tu Nombre</FormLabel>
+              <FormControl>
+                <Input placeholder="¿Cómo te llamas?" {...field} />
+              </FormControl>
+              <FormDescription>
+                Este nombre se usará para saludarte en la pantalla de inicio.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <FormField
           control={form.control}
           name="weightKg"

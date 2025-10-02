@@ -29,12 +29,12 @@ export function ThemeSwitcher() {
       {themes.map((t) => (
         <Button
           key={t.value}
-          variant={theme === t.value ? "default" : "ghost"}
+          variant={(theme === t.value || (theme === 'system' && t.value === 'light')) ? "default" : "ghost"}
           size="sm"
           onClick={() => setTheme(t.value)}
           className={cn(
             "justify-center text-sm",
-            theme === t.value && "bg-background shadow-sm text-foreground",
+            (theme === t.value || (theme === 'system' && t.value === 'light')) && "bg-background shadow-sm text-foreground",
           )}
         >
           <t.icon className="mr-2 h-4 w-4" />

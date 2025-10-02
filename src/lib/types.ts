@@ -10,6 +10,7 @@ export interface Task {
 }
 
 export interface UserSettings {
+  name: string;
   weightKg: number;
   notifications: {
     sound: boolean;

@@ -14,6 +14,7 @@ export function TodayView() {
   const [settings, setSettings] = useState<UserSettings | null>(null);
   const [hydrationLog, setHydrationLog] = useState<HydrationLog[]>([]);
   const [isClient, setIsClient] = useState(false);
+  const [greeting, setGreeting] = useState("Hola!");
 
   useEffect(() => {
     setIsClient(true);
@@ -25,6 +26,23 @@ export function TodayView() {
 
     const storedHydrationLog = localStorage.getItem('hydration-log');
     if (storedHydrationLog) setHydrationLog(JSON.parse(storedHydrationLog));
+
+    const hour = new Date().getHours();
+    let newGreeting = "Buenas noches";
+    if (hour < 12) {
+        newGreeting = "Buenos días";
+    } else if (hour < 20) {
+        newGreeting = "Buenas tardes";
+    }
+    
+    if(storedSettings) {
+        const parsedSettings = JSON.parse(storedSettings);
+        if(parsedSettings.name) {
+            newGreeting += `, ${parsedSettings.name}`;
+        }
+    }
+    setGreeting(newGreeting);
+
   }, []);
   
   const handleTasksChange = (newTasks: Task[]) => {
@@ -67,7 +85,7 @@ export function TodayView() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold">Hola!</h1>
+        <h1 className="text-3xl font-bold">{greeting}</h1>
         <p className="text-muted-foreground capitalize">{format(today, "eeee, d 'de' MMMM", { locale: es })}</p>
       </div>
 
@@ -94,7 +112,6 @@ export function TodayView() {
             <TaskList
                 tasks={todaysTasks}
                 onTasksChange={handleTasksChange}
-                allTasks={tasks}
             />
           ) : (
             <p className="text-muted-foreground">No tienes tareas para hoy. ¡Disfruta tu día!</p>
