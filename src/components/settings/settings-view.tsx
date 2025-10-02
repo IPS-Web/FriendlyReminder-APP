@@ -6,6 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { SettingsForm } from './settings-form';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ThemeSwitcher } from './theme-switcher';
+import { Separator } from '../ui/separator';
 
 const defaultSettings: UserSettings = {
   weightKg: 70,
@@ -21,7 +23,17 @@ export function SettingsView() {
     setIsClient(true);
     const storedSettings = localStorage.getItem('settings');
     if (storedSettings) {
-      setSettings(JSON.parse(storedSettings));
+      try {
+        const parsedSettings = JSON.parse(storedSettings);
+        // Quick validation to avoid breaking the app with old data
+        if (parsedSettings.weightKg) {
+            setSettings(parsedSettings);
+        } else {
+            localStorage.setItem('settings', JSON.stringify(defaultSettings));
+        }
+      } catch (error) {
+        localStorage.setItem('settings', JSON.stringify(defaultSettings));
+      }
     } else {
       localStorage.setItem('settings', JSON.stringify(defaultSettings));
     }
@@ -36,11 +48,13 @@ export function SettingsView() {
     const tasks = localStorage.getItem('tasks') || '[]';
     const settings = localStorage.getItem('settings') || '{}';
     const hydrationLog = localStorage.getItem('hydration-log') || '[]';
+    const theme = localStorage.getItem('theme') || 'system';
     
     const data = {
       tasks: JSON.parse(tasks),
       settings: JSON.parse(settings),
-      hydrationLog: JSON.parse(hydrationLog)
+      hydrationLog: JSON.parse(hydrationLog),
+      theme: theme
     };
     
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -74,6 +88,19 @@ export function SettingsView() {
   return (
     <div className="space-y-8">
       <h1 className="text-3xl font-bold">Ajustes</h1>
+      
+      <Card>
+        <CardHeader>
+          <CardTitle>Apariencia</CardTitle>
+          <CardDescription>
+            Elige el tema visual de la aplicación.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+            <ThemeSwitcher />
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader>
           <CardTitle>Perfil y Preferencias</CardTitle>
