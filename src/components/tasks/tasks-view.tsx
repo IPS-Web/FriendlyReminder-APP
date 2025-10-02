@@ -10,7 +10,7 @@ import type { Task } from '@/lib/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { HealthyHabits } from './healthy-habits';
-import { subDays, isAfter } from 'date-fns';
+import { subDays, isAfter, format, isToday } from 'date-fns';
 
 export function TasksView() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -67,6 +67,14 @@ export function TasksView() {
     isAfter(new Date(task.completedAt), last7Days)
   );
 
+  const todaysAddedHabitTitles = tasks
+    .filter(task => 
+        task.category === 'health' && 
+        task.dueDate && 
+        isToday(new Date(task.dueDate))
+    )
+    .map(task => task.title);
+
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
@@ -101,7 +109,10 @@ export function TasksView() {
           <TaskList tasks={tasks} onTasksChange={handleTasksChange} filter="pending" allTasks={tasks} />
         </TabsContent>
         <TabsContent value="proposals">
-          <HealthyHabits onAddHabit={addHabitAsTask} />
+          <HealthyHabits 
+            onAddHabit={addHabitAsTask} 
+            addedHabitTitles={todaysAddedHabitTitles}
+          />
         </TabsContent>
         <TabsContent value="completed">
           <TaskList tasks={tasks} onTasksChange={handleTasksChange} filter="completed" allTasks={tasks} />
